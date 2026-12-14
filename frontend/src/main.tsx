@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard,
@@ -6,6 +6,8 @@ import {
   TriangleAlert,
   Moon,
   Database,
+  GitCompareArrows,
+  FileText,
   Search,
   CalendarDays,
   Play,
@@ -22,20 +24,55 @@ import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
 import {
-  clearCache,
+  comparison,
+  type ComparisonReport,
+  type Version,
   stageSnapshot,
   health,
   load,
   useSnapshot,
   type Dataset,
 } from "./api";
-import { Context, formatter, pages, type Page } from "./shared";
+import {
+  Context,
+  formatter,
+  pages,
+  type IncidentFilters,
+  type Page,
+} from "./shared";
 import { Overview, Explorer, Drawer } from "./Network";
 import { Incidents, Sleepers, Tracks } from "./Investigate";
 import { Diagnostics } from "./Diagnostics";
 
+import { Handover } from "./Handover";
+import { ChangeImpact } from "./ChangeImpact";
+function useSession() {
+  const [page, setPage] = useState<Page>("Overview"),
+    [zone, setZone] = useState("UTC"),
+    [i, setI] = useState(288),
+    [speed, setSpeed] = useState(1),
+    [compact, setCompact] = useState(false);
+  return {
+    page,
+    setPage,
+    zone,
+    setZone,
+    i,
+    setI,
+    speed,
+    setSpeed,
+    compact,
+    setCompact,
+  };
+}
 function App() {
-  const [data, setData] = useState<Dataset>(),
+  const session = useSession();
+  const [baseline, setBaseline] = useState<Dataset>(),
+    [revised, setRevised] = useState<Dataset>(),
+    [target, choose] = useState<Version>("baseline"),
+    [notice, warn] = useState(""),
+    [report, setReport] = useState<ComparisonReport | null>(),
+    [revision, refresh] = useState(0),
     [error, fail] = useState<Error>(),
     [attempt, retry] = useState(0);
   useEffect(() => {
@@ -43,34 +80,98 @@ function App() {
     const handle = (e: Error) => {
       if (!controller.signal.aborted) fail(e);
     };
-    load(controller.signal)
+    load(controller.signal, "baseline")
       .then((d) => {
-        if (!controller.signal.aborted) setData(d);
+        if (!controller.signal.aborted) setBaseline(d);
       })
       .catch(handle);
+    return () => controller.abort();
+  }, [attempt]);
+  useEffect(() => {
+    const request = new AbortController();
+    setReport(undefined);
+    comparison(request.signal)
+      .then((result) => {
+        if (!request.signal.aborted) setReport(result);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setReport(null);
+      });
+    return () => request.abort();
+  }, [attempt, revision]);
+  const fallback = useCallback(() => {
+    setRevised(undefined);
+    choose("baseline");
+    warn("Revised data unavailable. Showing baseline results.");
+  }, []);
+  useEffect(() => {
+    if (target !== "revised") return;
+    const request = new AbortController();
+    load(request.signal, target)
+      .then((result) => {
+        if (!request.signal.aborted) setRevised(result);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) fallback();
+      });
+    return () => request.abort();
+  }, [target, fallback]);
+  const data = target === "revised" && revised ? revised : baseline;
+  const onFailure = data?.cache.version === "revised" ? fallback : fail;
+  useEffect(() => {
+    if (!data || error) return;
+    const request = new AbortController();
     const timer = setInterval(
-      () => health(controller.signal).catch(handle),
+      () =>
+        health(request.signal, data.cache.version).catch((e) => {
+          if (!request.signal.aborted) onFailure(e);
+        }),
       20000,
     );
     return () => {
-      controller.abort();
+      request.abort();
       clearInterval(timer);
     };
-  }, [attempt]);
+  }, [data, error, onFailure]);
+  function select(version: Version) {
+    if (version === target) return;
+    warn("");
+    setRevised(undefined);
+    choose(version);
+  }
+  const controls = {
+    target,
+    select,
+    notice,
+    report,
+    retryReport: () => refresh((n) => n + 1),
+  };
+
   if (error)
     return (
       <main className="center" role="alert">
         <h1>NightWatch · API disconnected</h1>
-        <p>{error.message}</p>Check that processing is complete and start the
-        backend from the project root.
+        <p>{error.message}</p>
+        <p>
+          Replay paused. If processing is underway, wait for publication and
+          retry. If the service is stopped, run one of these commands from the
+          project root.
+        </p>
+        <strong>Windows project environment</strong>
         <pre>
           backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host
           127.0.0.1 --port 8000
         </pre>
+        <strong>Activated Python environment</strong>
+        <pre>
+          python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+        </pre>
         <button
           onClick={() => {
-            clearCache();
-            setData(undefined);
+            setBaseline(undefined);
+            setRevised(undefined);
+            choose("baseline");
+            warn("");
             fail(undefined);
             retry(attempt + 1);
           }}
@@ -79,32 +180,114 @@ function App() {
         </button>
       </main>
     );
-  return data ? (
-    <Shell data={data} fail={fail} />
+  return data && baseline ? (
+    <Shell
+      data={data}
+      baseline={baseline}
+      controls={controls}
+      fail={onFailure}
+      session={session}
+    />
   ) : (
     <main className="center" role="status">
       Connecting to NightWatch…
     </main>
   );
 }
-function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
+type ReturnPoint = {
+  page: Page;
+  query: string;
+  interval: number;
+  scroll: number;
+  filters?: IncidentFilters;
+};
+function Shell({
+  data,
+  baseline,
+  controls,
+  fail,
+  session,
+}: {
+  data: Dataset;
+  baseline: Dataset;
+  controls: {
+    target: Version;
+    select: (v: Version) => void;
+    notice: string;
+    report?: ComparisonReport | null;
+    retryReport: () => void;
+  };
+  fail: (e: Error) => void;
+  session: ReturnType<typeof useSession>;
+}) {
+  const {
+    page,
+    setPage,
+    zone,
+    setZone,
+    i,
+    setI,
+    speed,
+    setSpeed,
+    compact,
+    setCompact,
+  } = session;
+  const { target, select, notice, report, retryReport } = controls;
+  const loading = target !== data.cache.version;
+  const [trail, setTrail] = useState<ReturnPoint[]>([]),
+    [restored, restore] = useState<IncidentFilters>();
   const [visit, enter] = useState(0),
-    [page, setPage] = useState<Page>("Overview"),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState(""),
-    [zone, setZone] = useState("UTC"),
     [drawer, open] = useState(""),
-    [i, setI] = useState(288),
-    [playing, play] = useState(false),
-    [speed, setSpeed] = useState(1);
+    [playing, play] = useState(false);
   const time = useMemo(() => formatter(zone), [zone]),
-    snap = useSnapshot(i, fail),
+    snap = useSnapshot(data.cache, i, fail),
     last = data.timeline.length - 1;
   function seek(n: number) {
     play(false);
     setI(Math.min(last, Math.max(0, n)));
   }
+  useEffect(() => {
+    setTrail([]);
+    restore(undefined);
+  }, [data.cache]);
   function go(p: Page, q = "") {
+    setTrail([]);
+    restore(undefined);
+    navigate(p, q);
+  }
+  function follow(
+    p: Page,
+    q: string,
+    interval: number,
+    filters?: IncidentFilters & { selected: string },
+  ) {
+    setTrail((list) => [
+      ...list,
+      {
+        page,
+        query: filters?.selected ?? query,
+        interval: i,
+        scroll: window.scrollY,
+        filters,
+      },
+    ]);
+    restore(undefined);
+    seek(interval);
+    navigate(p, q);
+  }
+  const previous = trail.at(-1);
+  function back() {
+    if (!previous) return;
+    setTrail(trail.slice(0, -1));
+    restore(previous.filters);
+    seek(previous.interval);
+    navigate(previous.page, previous.query);
+    requestAnimationFrame(() => window.scrollTo(0, previous.scroll));
+  }
+  function navigate(p: Page, q: string) {
+    if (p === "Shift Handover") play(false);
     enter((n) => n + 1);
     setPage(p);
     setQuery(q);
@@ -115,7 +298,7 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
     open(id);
   }
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || loading) return;
     if (i === last) {
       play(false);
       return;
@@ -127,7 +310,7 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
     const tick = new Promise<void>((resolve) => {
       timer = window.setTimeout(resolve, 1000 / speed);
     });
-    Promise.all([tick, stageSnapshot(i + 1, signal)])
+    Promise.all([tick, stageSnapshot(data.cache, i + 1, signal)])
       .then(() => {
         if (!signal.aborted) setI(i + 1);
       })
@@ -138,8 +321,16 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [i, speed, playing, last, snap, fail]);
-  const icons = [LayoutDashboard, Network, TriangleAlert, Moon, Database];
+  }, [i, speed, playing, last, snap, fail, data.cache, setI, loading]);
+  const icons = [
+    LayoutDashboard,
+    Network,
+    TriangleAlert,
+    Moon,
+    Database,
+    GitCompareArrows,
+    FileText,
+  ];
   return (
     <Context.Provider
       value={{
@@ -149,6 +340,8 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
         time,
         seek,
         go,
+        follow,
+        restored,
         inspect,
         snapshot: snap?.cells,
         fail,
@@ -217,6 +410,24 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
             />
           </form>
           <span className="online">API connected</span>
+          <div
+            className="switch datasets"
+            role="group"
+            aria-label="Network dataset"
+          >
+            {(["baseline", "revised"] as const).map((v) => (
+              <button
+                key={v}
+                aria-pressed={data.cache.version === v}
+                onClick={() => {
+                  setQuery("");
+                  select(v);
+                }}
+              >
+                {v === "baseline" ? "Baseline" : "Revised"}
+              </button>
+            ))}
+          </div>
           <div className="switch">
             {["UTC", "IST"].map((z) => (
               <button
@@ -229,6 +440,19 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
             ))}
           </div>
         </header>
+        {(loading || notice) && (
+          <div role="status" className="dataset-note">
+            {loading
+              ? "Loading revised results… Baseline remains visible."
+              : notice}
+            <button
+              className="link"
+              onClick={() => select(loading ? "baseline" : "revised")}
+            >
+              {loading ? "Cancel" : "Retry revised"}
+            </button>
+          </div>
+        )}
         <div className="replay">
           <div className="stamp">
             <label>Flight recorder</label>
@@ -253,7 +477,19 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
                 key={String(name)}
                 className={n === -2 ? "primary" : ""}
                 aria-label={String(name)}
-                title={String(name)}
+                title={
+                  {
+                    Start: "Jump to the first interval",
+                    Previous: "Step back five minutes",
+                    Play:
+                      i === last
+                        ? "Restart replay from Day 1"
+                        : "Start historical replay",
+                    Pause: "Pause at the current interval",
+                    Next: "Advance five minutes",
+                    End: "Jump to the final interval",
+                  }[name]
+                }
                 disabled={
                   n !== -2 && (Number(n) < 0 || Number(n) > last || n === i)
                 }
@@ -271,6 +507,7 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
           <div className="scrub">
             <Tracks />
             <input
+              title="Drag or use arrow keys to seek in five-minute steps"
               aria-label="Replay interval"
               type="range"
               min={0}
@@ -285,12 +522,28 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
               }}
             />
             <div>
-              <button onClick={() => seek(0)}>Day 1</button>
-              <button onClick={() => seek(288)}>Day 2</button>
-              <button onClick={() => seek(last)}>48 h</button>
+              <button
+                title="Jump to the start of Day 1"
+                onClick={() => seek(0)}
+              >
+                Day 1
+              </button>
+              <button
+                title="Jump to the start of Day 2"
+                onClick={() => seek(288)}
+              >
+                Day 2
+              </button>
+              <button
+                title="Jump to the last five-minute interval"
+                onClick={() => seek(last)}
+              >
+                48 h
+              </button>
             </div>
           </div>
           <select
+            title="Playback speed · 1× advances five dataset minutes per second"
             aria-label="Playback speed"
             value={speed}
             onChange={(e) => setSpeed(+e.target.value)}
@@ -311,17 +564,46 @@ function Shell({ data, fail }: { data: Dataset; fail: (e: Error) => void }) {
             </small>
           </div>
         </div>
-        <main id="main" key={visit}>
-          {page === "Overview" ? (
+        <main
+          id="main"
+          key={visit + data.cache.version}
+          data-dataset={data.cache.version}
+        >
+          {previous && (
+            <div>
+              <button className="link" onClick={back}>
+                ← Back to {previous.page}
+              </button>
+            </div>
+          )}
+          {page === "Shift Handover" ? (
+            <Handover
+              baseline={baseline}
+              report={report}
+              retry={retryReport}
+              loading={loading}
+            />
+          ) : page === "Overview" ? (
             <Overview />
           ) : page === "Network Explorer" ? (
-            <Explorer key={query} initial={query} />
+            <Explorer
+              key={query}
+              initial={query}
+              compact={compact}
+              setCompact={setCompact}
+            />
           ) : page === "Incidents" ? (
             <Incidents key={query} initial={query} />
           ) : page === "Sleeping Cells" ? (
             <Sleepers key={query} initial={query} />
+          ) : page === "Change Impact" ? (
+            <ChangeImpact report={report} retry={retryReport} />
           ) : (
-            <Diagnostics />
+            <Diagnostics
+              baseline={baseline}
+              report={report}
+              retry={retryReport}
+            />
           )}
         </main>
       </div>

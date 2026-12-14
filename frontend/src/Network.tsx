@@ -25,6 +25,7 @@ const symbols = {
   missing: "?",
   decommissioned: "–",
 };
+import { Guide } from "./Guide";
 export function Overview() {
   const {
       summary: s,
@@ -50,9 +51,15 @@ export function Overview() {
     .slice(0, 3);
   return (
     <>
-      <h2>
-        <em>01 /</em> Dataset summary <small>Full 48 hours</small>
-      </h2>
+      <div className="between">
+        <h2>
+          <em>01 /</em> Dataset summary <small>Full 48 hours</small>
+        </h2>
+        <button className="link" onClick={() => go("Shift Handover")}>
+          Preview handover <ArrowUpRight />
+        </button>
+      </div>
+      <Guide />
       <Metrics
         items={[
           ["Total traffic", fmt(s.total_traffic_gb), "GB"],
@@ -245,7 +252,15 @@ function Tile({ cell: c }: { cell: NodeCell }) {
     </>
   );
 }
-export function Explorer({ initial }: { initial: string }) {
+export function Explorer({
+  initial,
+  compact,
+  setCompact,
+}: {
+  initial: string;
+  compact: boolean;
+  setCompact: (value: boolean) => void;
+}) {
   const { snapshot, cells, i } = useConsole(),
     [q, search] = useState(initial),
     [cluster, setCluster] = useState(""),
@@ -263,9 +278,22 @@ export function Explorer({ initial }: { initial: string }) {
     ) ?? [];
   return (
     <>
-      <h2>
-        Network fingerprint <small>Cluster / site / cell</small>
-      </h2>
+      <div className="between">
+        <h2>
+          Network fingerprint <small>Cluster / site / cell</small>
+        </h2>
+        <div className="switch" role="group" aria-label="Fingerprint density">
+          {["Standard", "Compact"].map((view, n) => (
+            <button
+              key={view}
+              aria-pressed={compact === Boolean(n)}
+              onClick={() => setCompact(Boolean(n))}
+            >
+              {view}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="filters">
         <input
           type="search"
@@ -319,7 +347,7 @@ export function Explorer({ initial }: { initial: string }) {
       ) : !matches.length ? (
         "No cells match these filters."
       ) : (
-        <div className="clusters">
+        <div className={compact ? "clusters compact" : "clusters"}>
           {unique(matches.map((c) => c.cluster)).map((name) => {
             const group = matches.filter((c) => c.cluster === name);
             return (
@@ -369,9 +397,9 @@ export function Drawer({ id, close }: { id: string; close: () => void }) {
     el.showModal();
     return () => el.close();
   }, []);
-  const { cells, i, runs, time, zone, fail } = useConsole(),
+  const { cells, i, runs, time, zone, fail, cache } = useConsole(),
     meta = cells.find((c) => c.cell_id === id)!,
-    history = useHistory(id, fail)?.readings,
+    history = useHistory(cache, id, fail)?.readings,
     r = history?.[i],
     events = runs.filter((e) => e.cell_id === id);
   return (

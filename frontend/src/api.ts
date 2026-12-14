@@ -82,6 +82,7 @@ type Diagnostics = Quality & {
   }[];
 };
 export type Dataset = {
+  cache: DatasetCache;
   summary: Summary;
   cells: Cell[];
   timeline: Point[];
@@ -89,70 +90,142 @@ export type Dataset = {
   runs: Run[];
   diagnostics: Diagnostics;
 };
-async function get<T>(path: string, signal: AbortSignal): Promise<T> {
+export type Version = "baseline" | "revised";
+export type ComparisonReport = {
+  baseline: Summary;
+  revised: Summary;
+  assessment_answers: {
+    A1: number;
+    A2: string;
+    A3: number;
+    A4: string;
+    A5: string;
+    A6: string;
+    A7: number;
+  };
+  incremental: {
+    late_rows: number;
+    inserted_readings: number;
+    replaced_readings: number;
+    ignored_readings: number;
+    input_affected_cells: number;
+    traffic_cells_recalculated: number;
+    incident_cell_histories_scanned: number;
+    min_down_intervals: number;
+    original_kpi_csv_opened: boolean;
+    official_request: string[];
+    baseline_artifacts_verified: Record<string, boolean>;
+    elapsed_seconds_to_publication: number;
+  };
+  execution: { elapsed_seconds: number; scope: string };
+};
+export const comparison = (signal: AbortSignal) =>
+  get<ComparisonReport>("change-request", signal);
+async function get<T>(
+  path: string,
+  signal: AbortSignal,
+  version?: Version,
+): Promise<T> {
+  if (version === "revised")
+    path += (path.includes("?") ? "&" : "?") + "dataset=" + version;
   const response = await fetch("/api/" + path, {
+    cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
   });
   if (!response.ok) throw Error(path + " · HTTP " + response.status);
   return response.json();
 }
-export const health = (signal: AbortSignal) =>
-  get<{ status: "ready" }>("health", signal);
-export async function load(signal: AbortSignal): Promise<Dataset> {
+export const health = (signal: AbortSignal, version: Version) =>
+  get<{ status: "ready" }>("health", signal, version);
+export async function load(
+  signal: AbortSignal,
+  version: Version,
+): Promise<Dataset> {
   const [summary, cells, timeline, incidents, runs, diagnostics] =
     await Promise.all([
-      get<Summary>("summary", signal),
-      get<Cell[]>("cells", signal),
-      get<Point[]>("timeline", signal),
-      get<Incident[]>("incidents", signal),
-      get<Run[]>("sleeping-cells", signal),
-      get<Diagnostics>("diagnostics", signal),
-      health(signal),
+      get<Summary>("summary", signal, version),
+      get<Cell[]>("cells", signal, version),
+      get<Point[]>("timeline", signal, version),
+      get<Incident[]>("incidents", signal, version),
+      get<Run[]>("sleeping-cells", signal, version),
+      get<Diagnostics>("diagnostics", signal, version),
+      health(signal, version),
     ]);
-  return { summary, cells, timeline, incidents, runs, diagnostics };
+  return {
+    summary,
+    cells,
+    timeline,
+    incidents,
+    runs,
+    diagnostics,
+    cache: new DatasetCache(version),
+  };
 }
 type Snapshot = Time & { cells: NodeCell[] };
 type History = { cell_id: string; readings: Reading[] };
-const snapshots = new Map<string, Snapshot>(),
-  histories = new Map<string, History>();
-export function clearCache() {
-  snapshots.clear();
-  histories.clear();
+// A fresh scope per load prevents even a late response from an earlier
+// revision of the same dataset from populating the active cache.
+class DatasetCache {
+  readonly snapshots = new Map<string, Snapshot>();
+  readonly histories = new Map<string, History>();
+  constructor(readonly version: Version) {}
+  key(path: string) {
+    return JSON.stringify([this.version, path]);
+  }
 }
 function remember<T>(cache: Map<string, T>, path: string, value: T) {
   if (cache.size >= 32) cache.delete(cache.keys().next().value!);
   cache.set(path, value);
 }
 // Stage one interval so the grid remains mounted until the next sample is ready.
-export async function stageSnapshot(i: number, signal: AbortSignal) {
+export async function stageSnapshot(
+  scope: DatasetCache,
+  i: number,
+  signal: AbortSignal,
+) {
   const path = "snapshot?interval=" + i;
-  if (snapshots.has(path)) return;
-  const snapshot = await get<Snapshot>(path, signal);
-  if (!signal.aborted) remember(snapshots, path, snapshot);
+  const key = scope.key(path);
+  if (scope.snapshots.has(key)) return;
+  const snapshot = await get<Snapshot>(path, signal, scope.version);
+  if (!signal.aborted) remember(scope.snapshots, key, snapshot);
 }
 function useResource<T>(
+  scope: DatasetCache,
   path: string,
   cache: Map<string, T>,
   fail: (e: Error) => void,
 ) {
   const [, render] = useState(0);
+  const key = scope.key(path);
   useEffect(() => {
-    if (cache.has(path)) return;
+    if (cache.has(key)) return;
     const request = new AbortController();
-    get<T>(path, request.signal)
+    get<T>(path, request.signal, scope.version)
       .then((value) => {
         if (request.signal.aborted) return;
-        remember(cache, path, value);
+        remember(cache, key, value);
         render((n) => n + 1);
       })
       .catch((e) => {
         if (!request.signal.aborted) fail(e);
       });
     return () => request.abort();
-  }, [path, cache, fail]);
-  return cache.get(path);
+  }, [path, key, cache, fail, scope]);
+  return cache.get(key);
 }
-export const useSnapshot = (i: number, fail: (e: Error) => void) =>
-  useResource("snapshot?interval=" + i, snapshots, fail);
-export const useHistory = (id: string, fail: (e: Error) => void) =>
-  useResource("cells/" + encodeURIComponent(id) + "/history", histories, fail);
+export const useSnapshot = (
+  scope: DatasetCache,
+  i: number,
+  fail: (e: Error) => void,
+) => useResource(scope, "snapshot?interval=" + i, scope.snapshots, fail);
+export const useHistory = (
+  scope: DatasetCache,
+  id: string,
+  fail: (e: Error) => void,
+) =>
+  useResource(
+    scope,
+    "cells/" + encodeURIComponent(id) + "/history",
+    scope.histories,
+    fail,
+  );

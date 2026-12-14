@@ -82,12 +82,13 @@ export function Tracks() {
   );
 }
 export function Incidents({ initial }: { initial: string }) {
-  const { incidents, summary, time, zone, seek, inspect, go } = useConsole();
+  const { incidents, summary, time, zone, seek, inspect, follow, restored } =
+    useConsole();
   const [selected, pick] = useState(initial),
-    [q, search] = useState(""),
-    [cluster, setCluster] = useState(""),
-    [kind, setKind] = useState(""),
-    [sort, order] = useState("Start ↑");
+    [q, search] = useState(restored?.q ?? ""),
+    [cluster, setCluster] = useState(restored?.cluster ?? ""),
+    [kind, setKind] = useState(restored?.kind ?? ""),
+    [sort, order] = useState(restored?.sort ?? "Start ↑");
   const rows = incidents
     .filter(
       (e) =>
@@ -163,7 +164,16 @@ export function Incidents({ initial }: { initial: string }) {
           <h2>
             {event.incident_id}
             <Tag value={event.classification} />
-            <button onClick={() => go("Network Explorer", event.site_id)}>
+            <button
+              onClick={() =>
+                follow(
+                  "Network Explorer",
+                  event.site_id,
+                  index(event.start_ts, summary.start_ts),
+                  { q, cluster, kind, sort, selected },
+                )
+              }
+            >
               Inspect site
             </button>
           </h2>
@@ -180,6 +190,12 @@ export function Incidents({ initial }: { initial: string }) {
               </button>
             ))}
           </div>
+          <button
+            className="link"
+            onClick={() => seek(index(event.start_ts, summary.start_ts))}
+          >
+            Replay incident start
+          </button>
         </section>
       )}
       <div className="filters">
@@ -213,7 +229,7 @@ export function Incidents({ initial }: { initial: string }) {
         </select>
         {rows.length} incidents
       </div>
-      <div className="table">
+      <div className="table investigation">
         <table>
           <thead>
             <tr>
@@ -296,7 +312,7 @@ export function Sleepers({ initial }: { initial: string }) {
           ["Availability", all.availability],
         ]}
       />
-      <div className="table">
+      <div className="table investigation">
         <table>
           <thead>
             <tr>
@@ -345,9 +361,10 @@ export function Sleepers({ initial }: { initial: string }) {
   );
 }
 function Evidence({ id }: { id: string }) {
-  const { runs, fail, inspect, time, zone, summary, seek } = useConsole(),
+  const { runs, cache, fail, inspect, time, zone, summary, seek } =
+      useConsole(),
     events = runs.filter((e) => e.cell_id === id),
-    history = useHistory(id, fail);
+    history = useHistory(cache, id, fail);
   return (
     <section className="detail">
       <h2>
@@ -372,6 +389,14 @@ function Evidence({ id }: { id: string }) {
           {fmt(e.day1_traffic_gb)} → {fmt(e.day2_traffic_gb)} GB
           <button onClick={() => seek(index(e.start_ts, summary.start_ts))}>
             Replay start
+          </button>
+          <button
+            onClick={() => {
+              seek(index(e.start_ts, summary.start_ts));
+              inspect(id);
+            }}
+          >
+            Inspect at start
           </button>
         </div>
       ))}

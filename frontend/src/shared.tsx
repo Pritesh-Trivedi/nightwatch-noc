@@ -6,9 +6,24 @@ export const pages = [
   "Incidents",
   "Sleeping Cells",
   "Data & Diagnostics",
+  "Change Impact",
+  "Shift Handover",
 ] as const;
 export type Page = (typeof pages)[number];
+export type IncidentFilters = {
+  q: string;
+  cluster: string;
+  kind: string;
+  sort: string;
+};
 type Console = Dataset & {
+  follow: (
+    page: Page,
+    query: string,
+    interval: number,
+    filters?: IncidentFilters & { selected: string },
+  ) => void;
+  restored?: IncidentFilters;
   i: number;
   zone: string;
   time: (ts: string, short?: boolean) => string;

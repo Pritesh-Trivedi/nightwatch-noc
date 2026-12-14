@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Copy, Check, ArrowRight } from "lucide-react";
 import { fmt, ids, Metrics, useConsole } from "./shared";
-function Answer({
+export function Answer({
   code,
   label,
   value,
@@ -34,16 +34,53 @@ function Answer({
     </div>
   );
 }
-export function Diagnostics() {
-  const { summary: s, diagnostics: d, runs } = useConsole(),
-    bench = d.benchmarks ?? [],
+import type { Dataset, ComparisonReport } from "./api";
+export type ReportProps = {
+  report?: ComparisonReport | null;
+  retry: () => void;
+};
+export function RevisedAnswers({ report, retry }: ReportProps) {
+  if (!report)
+    return report === null ? (
+      <p role="status">
+        Change results unavailable.{" "}
+        <button onClick={retry}>Retry comparison</button>
+      </p>
+    ) : (
+      <p role="status">Loading change results…</p>
+    );
+  return (
+    <>
+      <Answer
+        code="A6"
+        label="Revised traffic (GB)"
+        value={report.assessment_answers.A6}
+      />
+      <Answer
+        code="A7"
+        label="Revised unplanned incidents"
+        value={String(report.assessment_answers.A7)}
+      />
+    </>
+  );
+}
+export function Diagnostics({
+  baseline,
+  report,
+  retry,
+}: ReportProps & { baseline: Dataset }) {
+  const { diagnostics: d, cache } = useConsole(),
+    { summary: s, runs } = baseline,
+    bench = baseline.diagnostics.benchmarks ?? [],
     one = bench.find((b) => b.workers === 1),
     four = bench.find((b) => b.workers === 4);
   return (
     <>
       <div className="split">
         <section>
-          <h2>Assessment answers</h2>
+          <h2>
+            Assessment answers <small>A1–A5 baseline · A6–A7 revised</small>
+          </h2>
           <Answer
             code="A1"
             label="Clean readings"
@@ -69,12 +106,12 @@ export function Diagnostics() {
             label="Sleeping cells"
             value={ids(runs).join(",")}
           />
-          {["A6", "A7"].map((x) => (
-            <Answer key={x} code={x} label="Awaiting change request" />
-          ))}
+          <RevisedAnswers report={report} retry={retry} />
         </section>
         <section>
-          <h2>Data quality</h2>
+          <h2>
+            Data quality <small>{cache.version}</small>
+          </h2>
           {Object.entries({
             "Raw readings": d.raw_readings,
             "Clean readings": d.clean_readings,
@@ -126,7 +163,10 @@ export function Diagnostics() {
           </div>
         </section>
         <section>
-          <h2>Streaming performance</h2>
+          <h2>
+            Original full-feed benchmarks <small>Baseline only</small>
+          </h2>
+          <small>Execution time (seconds) · Shorter is better</small>
           {bench.map((b) => (
             <div key={b.workers}>
               <p>

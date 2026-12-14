@@ -1,5 +1,6 @@
 import { useId, useMemo } from "react";
 import {
+  usePlotArea,
   AreaChart,
   ResponsiveContainer,
   Area,
@@ -21,6 +22,12 @@ type Series = {
 };
 const amber = "#f2b84b",
   green = "#a4b99b";
+function PlotBounds() {
+  const plot = usePlotArea();
+  return plot ? (
+    <rect {...plot} className="plot-bounds" fill="none" pointerEvents="none" />
+  ) : null;
+}
 export function Chart({
   data,
   field = "traffic_gb",
@@ -38,13 +45,11 @@ export function Chart({
     color = traffic && !compare ? amber : green;
   const values = useMemo(
     () =>
-      data
-        .slice(0, compare ? 288 : 576)
-        .map((r, k) => ({
-          k,
-          first: r[field],
-          second: data[k + 288]?.[field],
-        })),
+      data.slice(0, compare ? 288 : 576).map((r, k) => ({
+        k,
+        first: r[field],
+        second: data[k + 288]?.[field],
+      })),
     [data, compare, field],
   );
   const pos = compare ? i % 288 : i,
@@ -54,12 +59,19 @@ export function Chart({
     <div
       className="chart"
       onClick={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        const fraction = (e.clientX - box.left - 43) / (box.width - 69);
-        if (fraction >= 0 && fraction <= 1)
-          seek(
-            Math.round(fraction * (values.length - 1)) + (compare ? 288 : 0),
-          );
+        const plot = e.currentTarget
+          .querySelector(".plot-bounds")
+          ?.getBoundingClientRect();
+        if (
+          !plot?.width ||
+          e.clientX < plot.left ||
+          e.clientX > plot.right ||
+          e.clientY < plot.top ||
+          e.clientY > plot.bottom
+        )
+          return;
+        const fraction = (e.clientX - plot.left) / plot.width;
+        seek(Math.round(fraction * (values.length - 1)) + (compare ? 288 : 0));
       }}
       role="group"
       aria-label={
@@ -164,6 +176,7 @@ export function Chart({
             />
           )}
           <ReferenceLine x={pos} stroke="#fffdeb" strokeWidth={1.5} />
+          <PlotBounds />
         </AreaChart>
       </ResponsiveContainer>
     </div>
