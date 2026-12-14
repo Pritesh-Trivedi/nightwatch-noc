@@ -1,0 +1,74 @@
+# Original assessment datasets (leave source files unchanged)
+/cells.csv
+/kpi_5min.csv
+/maintenance.csv
+/data/**
+!/data/.gitkeep
+!/data/README.md
+
+# Generated databases, including SQLite sidecars
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Generated exports, reports, builds and test artifacts
+/output/**
+!/output/.gitkeep
+dist/
+build/
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# JavaScript dependencies and caches
+node_modules/
+.npm/
+.vite/
+.cache/
+
+# Python environments and caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+*.egg-info/
+
+# Local configuration, secrets and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.secrets/
+secrets/
+.aws/
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs and editor/OS temporary files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

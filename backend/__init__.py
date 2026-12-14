@@ -1,0 +1,1 @@
+"""NightWatch telecom assessment backend."""
