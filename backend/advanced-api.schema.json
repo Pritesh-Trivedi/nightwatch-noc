@@ -1,0 +1,1242 @@
+{
+  "IncidentForensics": {
+    "$defs": {
+      "Cell": {
+        "properties": {
+          "cell_id": {
+            "title": "Cell Id",
+            "type": "string"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "string"
+          },
+          "cluster": {
+            "title": "Cluster",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          },
+          "band_mhz": {
+            "title": "Band Mhz",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "decommissioned_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decommissioned At"
+          }
+        },
+        "required": [
+          "cell_id",
+          "site_id",
+          "cluster",
+          "vendor",
+          "band_mhz",
+          "status",
+          "decommissioned_at"
+        ],
+        "title": "Cell",
+        "type": "object"
+      },
+      "ForensicPoint": {
+        "properties": {
+          "interval": {
+            "title": "Interval",
+            "type": "integer"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "available",
+              "down",
+              "sleeping",
+              "missing",
+              "decommissioned"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "avail_sec": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avail Sec"
+          },
+          "traffic_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traffic Bytes"
+          },
+          "traffic_gb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traffic Gb"
+          },
+          "prb_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prb Pct"
+          },
+          "rrc_conn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrc Conn"
+          }
+        },
+        "required": [
+          "interval",
+          "ts",
+          "state",
+          "avail_sec",
+          "traffic_bytes",
+          "traffic_gb",
+          "prb_pct",
+          "rrc_conn"
+        ],
+        "title": "ForensicPoint",
+        "type": "object"
+      },
+      "ForensicUncertainty": {
+        "properties": {
+          "missing_readings": {
+            "title": "Missing Readings",
+            "type": "integer"
+          },
+          "recovery_uncertain_runs": {
+            "title": "Recovery Uncertain Runs",
+            "type": "integer"
+          },
+          "traffic_attribution": {
+            "title": "Traffic Attribution",
+            "type": "string"
+          }
+        },
+        "required": [
+          "missing_readings",
+          "recovery_uncertain_runs",
+          "traffic_attribution"
+        ],
+        "title": "ForensicUncertainty",
+        "type": "object"
+      },
+      "ForensicWindow": {
+        "properties": {
+          "start_interval": {
+            "title": "Start Interval",
+            "type": "integer"
+          },
+          "end_interval_exclusive": {
+            "title": "End Interval Exclusive",
+            "type": "integer"
+          },
+          "start_ts": {
+            "title": "Start Ts",
+            "type": "string"
+          },
+          "end_ts": {
+            "title": "End Ts",
+            "type": "string"
+          },
+          "padding_intervals": {
+            "title": "Padding Intervals",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start_interval",
+          "end_interval_exclusive",
+          "start_ts",
+          "end_ts",
+          "padding_intervals"
+        ],
+        "title": "ForensicWindow",
+        "type": "object"
+      },
+      "Incident": {
+        "properties": {
+          "incident_id": {
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "string"
+          },
+          "cluster": {
+            "title": "Cluster",
+            "type": "string"
+          },
+          "start_ts": {
+            "title": "Start Ts",
+            "type": "string"
+          },
+          "end_ts": {
+            "title": "End Ts",
+            "type": "string"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "classification": {
+            "enum": [
+              "planned",
+              "unplanned"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "affected_cells": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Affected Cells",
+            "type": "array"
+          },
+          "maintenance_ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maintenance Ticket"
+          }
+        },
+        "required": [
+          "incident_id",
+          "site_id",
+          "cluster",
+          "start_ts",
+          "end_ts",
+          "duration_minutes",
+          "classification",
+          "affected_cells",
+          "maintenance_ticket"
+        ],
+        "title": "Incident",
+        "type": "object"
+      },
+      "Inference": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "physical_root_cause": {
+            "title": "Physical Root Cause",
+            "type": "null"
+          },
+          "physical_root_cause_available": {
+            "const": false,
+            "title": "Physical Root Cause Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "basis",
+          "physical_root_cause",
+          "physical_root_cause_available"
+        ],
+        "title": "Inference",
+        "type": "object"
+      },
+      "MaintenanceEvidence": {
+        "properties": {
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "string"
+          },
+          "activity": {
+            "title": "Activity",
+            "type": "string"
+          },
+          "start_ist": {
+            "title": "Start Ist",
+            "type": "string"
+          },
+          "end_ist": {
+            "title": "End Ist",
+            "type": "string"
+          },
+          "start_utc": {
+            "title": "Start Utc",
+            "type": "string"
+          },
+          "end_utc": {
+            "title": "End Utc",
+            "type": "string"
+          },
+          "overlap_minutes": {
+            "title": "Overlap Minutes",
+            "type": "number"
+          },
+          "fully_contains_incident": {
+            "title": "Fully Contains Incident",
+            "type": "boolean"
+          },
+          "is_classification_ticket": {
+            "title": "Is Classification Ticket",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ticket",
+          "site_id",
+          "activity",
+          "start_ist",
+          "end_ist",
+          "start_utc",
+          "end_utc",
+          "overlap_minutes",
+          "fully_contains_incident",
+          "is_classification_ticket"
+        ],
+        "title": "MaintenanceEvidence",
+        "type": "object"
+      },
+      "ObservedPattern": {
+        "properties": {
+          "sector_coverage": {
+            "enum": [
+              "sector_specific",
+              "multi_sector",
+              "site_wide"
+            ],
+            "title": "Sector Coverage",
+            "type": "string"
+          },
+          "affected_sector_count": {
+            "title": "Affected Sector Count",
+            "type": "integer"
+          },
+          "site_sector_count": {
+            "title": "Site Sector Count",
+            "type": "integer"
+          },
+          "simultaneous_failure": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simultaneous Failure"
+          },
+          "simultaneous_recovery": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simultaneous Recovery"
+          }
+        },
+        "required": [
+          "sector_coverage",
+          "affected_sector_count",
+          "site_sector_count",
+          "simultaneous_failure",
+          "simultaneous_recovery"
+        ],
+        "title": "ObservedPattern",
+        "type": "object"
+      },
+      "OutageEvidence": {
+        "properties": {
+          "start_ts": {
+            "title": "Start Ts",
+            "type": "string"
+          },
+          "end_ts": {
+            "title": "End Ts",
+            "type": "string"
+          },
+          "last_down_ts": {
+            "title": "Last Down Ts",
+            "type": "string"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "qualifies_official_rule": {
+            "title": "Qualifies Official Rule",
+            "type": "boolean"
+          },
+          "overlaps_incident": {
+            "title": "Overlaps Incident",
+            "type": "boolean"
+          },
+          "recovery_observed": {
+            "title": "Recovery Observed",
+            "type": "boolean"
+          },
+          "recovery_ts": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Ts"
+          },
+          "first_available_ts": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Available Ts"
+          },
+          "recovery_uncertain": {
+            "title": "Recovery Uncertain",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "start_ts",
+          "end_ts",
+          "last_down_ts",
+          "duration_minutes",
+          "qualifies_official_rule",
+          "overlaps_incident",
+          "recovery_observed",
+          "recovery_ts",
+          "first_available_ts",
+          "recovery_uncertain"
+        ],
+        "title": "OutageEvidence",
+        "type": "object"
+      },
+      "PhaseMetrics": {
+        "properties": {
+          "expected_intervals": {
+            "title": "Expected Intervals",
+            "type": "integer"
+          },
+          "observed_intervals": {
+            "title": "Observed Intervals",
+            "type": "integer"
+          },
+          "missing_intervals": {
+            "title": "Missing Intervals",
+            "type": "integer"
+          },
+          "decommissioned_intervals": {
+            "title": "Decommissioned Intervals",
+            "type": "integer"
+          },
+          "traffic_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traffic Bytes"
+          },
+          "traffic_gb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traffic Gb"
+          },
+          "mean_prb_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Prb Pct"
+          },
+          "mean_rrc_conn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Rrc Conn"
+          }
+        },
+        "required": [
+          "expected_intervals",
+          "observed_intervals",
+          "missing_intervals",
+          "decommissioned_intervals",
+          "traffic_bytes",
+          "traffic_gb",
+          "mean_prb_pct",
+          "mean_rrc_conn"
+        ],
+        "title": "PhaseMetrics",
+        "type": "object"
+      },
+      "SectorEvidence": {
+        "properties": {
+          "cell": {
+            "$ref": "#/$defs/Cell"
+          },
+          "affected_by_incident": {
+            "title": "Affected By Incident",
+            "type": "boolean"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/$defs/ForensicPoint"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "outages": {
+            "items": {
+              "$ref": "#/$defs/OutageEvidence"
+            },
+            "title": "Outages",
+            "type": "array"
+          },
+          "traffic": {
+            "$ref": "#/$defs/TrafficPhases"
+          }
+        },
+        "required": [
+          "cell",
+          "affected_by_incident",
+          "timeline",
+          "outages",
+          "traffic"
+        ],
+        "title": "SectorEvidence",
+        "type": "object"
+      },
+      "TrafficPhases": {
+        "properties": {
+          "before": {
+            "$ref": "#/$defs/PhaseMetrics"
+          },
+          "during": {
+            "$ref": "#/$defs/PhaseMetrics"
+          },
+          "after": {
+            "$ref": "#/$defs/PhaseMetrics"
+          }
+        },
+        "required": [
+          "before",
+          "during",
+          "after"
+        ],
+        "title": "TrafficPhases",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "dataset": {
+        "enum": [
+          "baseline",
+          "revised"
+        ],
+        "title": "Dataset",
+        "type": "string"
+      },
+      "incident": {
+        "$ref": "#/$defs/Incident"
+      },
+      "window": {
+        "$ref": "#/$defs/ForensicWindow"
+      },
+      "sectors": {
+        "items": {
+          "$ref": "#/$defs/SectorEvidence"
+        },
+        "title": "Sectors",
+        "type": "array"
+      },
+      "maintenance_windows": {
+        "items": {
+          "$ref": "#/$defs/MaintenanceEvidence"
+        },
+        "title": "Maintenance Windows",
+        "type": "array"
+      },
+      "observed_pattern": {
+        "$ref": "#/$defs/ObservedPattern"
+      },
+      "uncertainty": {
+        "$ref": "#/$defs/ForensicUncertainty"
+      },
+      "inference": {
+        "$ref": "#/$defs/Inference"
+      }
+    },
+    "required": [
+      "dataset",
+      "incident",
+      "window",
+      "sectors",
+      "maintenance_windows",
+      "observed_pattern",
+      "uncertainty",
+      "inference"
+    ],
+    "title": "IncidentForensics",
+    "type": "object"
+  },
+  "Lineage": {
+    "$defs": {
+      "Cell": {
+        "properties": {
+          "cell_id": {
+            "title": "Cell Id",
+            "type": "string"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "string"
+          },
+          "cluster": {
+            "title": "Cluster",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          },
+          "band_mhz": {
+            "title": "Band Mhz",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "decommissioned_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decommissioned At"
+          }
+        },
+        "required": [
+          "cell_id",
+          "site_id",
+          "cluster",
+          "vendor",
+          "band_mhz",
+          "status",
+          "decommissioned_at"
+        ],
+        "title": "Cell",
+        "type": "object"
+      },
+      "LineageComparison": {
+        "properties": {
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "change_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "inserted_by_late_feed",
+                  "replaced_by_higher_ingest_seq",
+                  "indirectly_affected",
+                  "unchanged",
+                  "missing_in_both",
+                  "unavailable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Type"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RetainedReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revised": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RetainedReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baseline_predecessor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RetainedReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revised_predecessor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RetainedReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "predecessor_counter_or_position_changed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predecessor Counter Or Position Changed"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "change_type",
+          "baseline",
+          "revised",
+          "baseline_predecessor",
+          "revised_predecessor",
+          "predecessor_counter_or_position_changed",
+          "note"
+        ],
+        "title": "LineageComparison",
+        "type": "object"
+      },
+      "RetainedReading": {
+        "properties": {
+          "interval": {
+            "title": "Interval",
+            "type": "integer"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          },
+          "ingest_seq": {
+            "title": "Ingest Seq",
+            "type": "integer"
+          },
+          "dl_bytes_total": {
+            "title": "Dl Bytes Total",
+            "type": "integer"
+          },
+          "prb_raw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prb Raw"
+          },
+          "avail_sec": {
+            "title": "Avail Sec",
+            "type": "integer"
+          },
+          "rrc_conn": {
+            "title": "Rrc Conn",
+            "type": "integer"
+          },
+          "drop_calls": {
+            "title": "Drop Calls",
+            "type": "integer"
+          },
+          "call_attempts": {
+            "title": "Call Attempts",
+            "type": "integer"
+          },
+          "traffic_bytes": {
+            "title": "Traffic Bytes",
+            "type": "integer"
+          },
+          "counter_reset": {
+            "title": "Counter Reset",
+            "type": "integer"
+          },
+          "contiguous": {
+            "title": "Contiguous",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "interval",
+          "ts",
+          "ingest_seq",
+          "dl_bytes_total",
+          "prb_raw",
+          "avail_sec",
+          "rrc_conn",
+          "drop_calls",
+          "call_attempts",
+          "traffic_bytes",
+          "counter_reset",
+          "contiguous"
+        ],
+        "title": "RetainedReading",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "dataset": {
+        "enum": [
+          "baseline",
+          "revised"
+        ],
+        "title": "Dataset",
+        "type": "string"
+      },
+      "cell": {
+        "$ref": "#/$defs/Cell"
+      },
+      "interval": {
+        "title": "Interval",
+        "type": "integer"
+      },
+      "ts": {
+        "title": "Ts",
+        "type": "string"
+      },
+      "reading": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RetainedReading"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "previous_reading": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RetainedReading"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "calculated_traffic_bytes": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Calculated Traffic Bytes"
+      },
+      "calculated_traffic_gb": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Calculated Traffic Gb"
+      },
+      "counter_reset": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Counter Reset"
+      },
+      "consecutive_reading": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Consecutive Reading"
+      },
+      "first_reading": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "First Reading"
+      },
+      "traffic_matches_stored": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Traffic Matches Stored"
+      },
+      "vendor_multiplier": {
+        "title": "Vendor Multiplier",
+        "type": "number"
+      },
+      "normalized_prb_pct": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Normalized Prb Pct"
+      },
+      "state": {
+        "anyOf": [
+          {
+            "enum": [
+              "available",
+              "down",
+              "sleeping",
+              "missing",
+              "decommissioned"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "State"
+      },
+      "explanation": {
+        "title": "Explanation",
+        "type": "string"
+      },
+      "discarded_duplicates_available": {
+        "title": "Discarded Duplicates Available",
+        "type": "boolean"
+      },
+      "discarded_duplicate_records": {
+        "title": "Discarded Duplicate Records",
+        "type": "null"
+      },
+      "comparison": {
+        "$ref": "#/$defs/LineageComparison"
+      }
+    },
+    "required": [
+      "dataset",
+      "cell",
+      "interval",
+      "ts",
+      "reading",
+      "previous_reading",
+      "calculated_traffic_bytes",
+      "calculated_traffic_gb",
+      "counter_reset",
+      "consecutive_reading",
+      "first_reading",
+      "traffic_matches_stored",
+      "vendor_multiplier",
+      "normalized_prb_pct",
+      "state",
+      "explanation",
+      "discarded_duplicates_available",
+      "discarded_duplicate_records",
+      "comparison"
+    ],
+    "title": "Lineage",
+    "type": "object"
+  },
+  "IncidentSimulation": {
+    "$defs": {
+      "IncidentDifference": {
+        "properties": {
+          "planned_incidents": {
+            "title": "Planned Incidents",
+            "type": "integer"
+          },
+          "unplanned_incidents": {
+            "title": "Unplanned Incidents",
+            "type": "integer"
+          },
+          "total_incidents": {
+            "title": "Total Incidents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "planned_incidents",
+          "unplanned_incidents",
+          "total_incidents"
+        ],
+        "title": "IncidentDifference",
+        "type": "object"
+      },
+      "SimulatedIncident": {
+        "properties": {
+          "site_id": {
+            "title": "Site Id",
+            "type": "string"
+          },
+          "start_ts": {
+            "title": "Start Ts",
+            "type": "string"
+          },
+          "end_ts": {
+            "title": "End Ts",
+            "type": "string"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "affected_cells": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Affected Cells",
+            "type": "array"
+          },
+          "classification": {
+            "enum": [
+              "planned",
+              "unplanned"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "maintenance_ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maintenance Ticket"
+          }
+        },
+        "required": [
+          "site_id",
+          "start_ts",
+          "end_ts",
+          "duration_minutes",
+          "affected_cells",
+          "classification",
+          "maintenance_ticket"
+        ],
+        "title": "SimulatedIncident",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "dataset": {
+        "enum": [
+          "baseline",
+          "revised"
+        ],
+        "title": "Dataset",
+        "type": "string"
+      },
+      "unofficial": {
+        "const": true,
+        "title": "Unofficial",
+        "type": "boolean"
+      },
+      "min_intervals": {
+        "title": "Min Intervals",
+        "type": "integer"
+      },
+      "minimum_duration_minutes": {
+        "title": "Minimum Duration Minutes",
+        "type": "integer"
+      },
+      "official_min_intervals": {
+        "title": "Official Min Intervals",
+        "type": "integer"
+      },
+      "planned_incidents": {
+        "title": "Planned Incidents",
+        "type": "integer"
+      },
+      "unplanned_incidents": {
+        "title": "Unplanned Incidents",
+        "type": "integer"
+      },
+      "total_incidents": {
+        "title": "Total Incidents",
+        "type": "integer"
+      },
+      "total_incident_duration_minutes": {
+        "title": "Total Incident Duration Minutes",
+        "type": "integer"
+      },
+      "duration_semantics": {
+        "title": "Duration Semantics",
+        "type": "string"
+      },
+      "affected_sites": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Affected Sites",
+        "type": "array"
+      },
+      "affected_cells": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Affected Cells",
+        "type": "array"
+      },
+      "difference_from_official": {
+        "$ref": "#/$defs/IncidentDifference"
+      },
+      "incidents": {
+        "items": {
+          "$ref": "#/$defs/SimulatedIncident"
+        },
+        "title": "Incidents",
+        "type": "array"
+      },
+      "elapsed_seconds": {
+        "title": "Elapsed Seconds",
+        "type": "number"
+      }
+    },
+    "required": [
+      "dataset",
+      "unofficial",
+      "min_intervals",
+      "minimum_duration_minutes",
+      "official_min_intervals",
+      "planned_incidents",
+      "unplanned_incidents",
+      "total_incidents",
+      "total_incident_duration_minutes",
+      "duration_semantics",
+      "affected_sites",
+      "affected_cells",
+      "difference_from_official",
+      "incidents",
+      "elapsed_seconds"
+    ],
+    "title": "IncidentSimulation",
+    "type": "object"
+  }
+}

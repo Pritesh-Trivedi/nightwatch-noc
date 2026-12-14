@@ -80,6 +80,8 @@ def apply_change(late_file, baseline=OUTPUT / "baseline" / "nightwatch.db", outp
         baseline_answers = document(source, "answers")
         baseline_summary = document(source, "summary")
         baseline_diagnostics = document(source, "diagnostics")
+        before_totals = {r["cell_id"]: (r["bytes"], r["resets"]) for r in source.execute(
+            "SELECT cell_id,SUM(traffic_bytes) bytes,SUM(counter_reset) resets FROM readings GROUP BY cell_id")}
         original_rules = Rules(**document(source, "rules"))
         rules = replace(original_rules, min_down_intervals=3)
         inspection = inspect_late(late_file, cells)
@@ -123,8 +125,7 @@ def apply_change(late_file, baseline=OUTPUT / "baseline" / "nightwatch.db", outp
                 for cell_id, cell in sorted(cells.items()):
                     rows = [dict(r) for r in db.execute("SELECT * FROM readings WHERE cell_id=? ORDER BY interval", (cell_id,))]
                     if cell_id in changed:
-                        before_bytes = sum(r["traffic_bytes"] for r in rows)
-                        before_resets = sum(r["counter_reset"] for r in rows)
+                        before_bytes, before_resets = before_totals.get(cell_id, (0, 0))
                         calculate_traffic(rows)
                         db.executemany("UPDATE readings SET traffic_bytes=?,counter_reset=?,contiguous=? WHERE cell_id=? AND interval=?",
                                        ((r["traffic_bytes"], r["counter_reset"], r["contiguous"], cell_id, r["interval"]) for r in rows))
@@ -153,21 +154,22 @@ def apply_change(late_file, baseline=OUTPUT / "baseline" / "nightwatch.db", outp
             if sha256(baseline) != baseline_hash:
                 raise AssertionError("Protected baseline database changed")
             verify_baseline_artifacts(baseline)
+            evidence["elapsed_seconds_to_publication"] = perf_counter()-began
+            execution = {"elapsed_seconds": evidence["elapsed_seconds_to_publication"],
+                         "scope": "Candidate preparation through publication readiness; excludes final metadata commit, atomic replacement, exports and cleanup"}
+            comparison = {"baseline": baseline_summary, "revised": revised_summary,
+                          "assessment_answers": assessment_answers, "incremental": evidence, "execution": execution}
             with closing(sqlite3.connect(final)) as result, result:
                 save_document(result, "answers", assessment_answers)
                 save_document(result, "baseline_summary", baseline_summary)
                 save_document(result, "revised_answers", revised_answers)
                 save_document(result, "change_request", evidence)
+                save_document(result, "execution", execution)
+                save_document(result, "comparison", comparison)
             publish_database(final, output / "nightwatch.db")
-            # This duration covers inspection, integrity hashes, backup, updates,
-            # recomputation, aggregation and publication. Export/temporary cleanup follow.
-            evidence["elapsed_seconds_to_publication"] = perf_counter()-began
-            with closing(sqlite3.connect(output / "nightwatch.db")) as result, result:
-                save_document(result, "change_request", evidence)
             exports = {"answers.json": assessment_answers, "revised_metrics.json": revised_summary,
                        "revised_answers.json": revised_answers, "incremental_evidence.json": evidence,
-                       "comparison.json": {"baseline": baseline_summary, "revised": revised_summary,
-                                           "assessment_answers": assessment_answers, "incremental": evidence}}
+                       "comparison.json": comparison}
             for name, value in exports.items():
                 temporary = output / (name + ".tmp")
                 temporary.write_text(json.dumps(value, indent=2), encoding="utf-8")

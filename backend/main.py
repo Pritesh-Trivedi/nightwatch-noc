@@ -10,6 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import DATABASE, INTERVALS, timestamp
 from backend.database import document, read_database
 from backend import schemas
+from backend.publication import comparison_from_database
+from backend.advanced_api import register_advanced
 
 
 def create_app(database=None, revised_database=None):
@@ -100,14 +102,13 @@ def create_app(database=None, revised_database=None):
 
     @app.get("/api/change-request")
     def change_request():
-        directory = app.state.revised_database.parent
         try:
-            result = json.loads((directory / "comparison.json").read_text(encoding="utf-8"))
-            result["execution"] = json.loads((directory / "execution.json").read_text(encoding="utf-8"))
-            return result
-        except (OSError, ValueError) as error:
+            with read_database(app.state.revised_database) as db:
+                return comparison_from_database(db)
+        except (sqlite3.Error, OSError, ValueError) as error:
             raise HTTPException(status_code=503, detail="Verified change-request results unavailable") from error
 
+    register_advanced(app, connection)
     return app
 
 

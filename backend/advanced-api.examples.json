@@ -1,0 +1,370 @@
+{
+  "note": "Actual responses from executed synthetic three-cell fixtures; no personalized assessment records.",
+  "forensics": {
+    "dataset": "baseline",
+    "incident": {
+      "incident_id": "S1-001-003",
+      "site_id": "S1",
+      "cluster": "CL-01",
+      "start_ts": "2026-12-07T00:05:00Z",
+      "end_ts": "2026-12-07T00:15:00Z",
+      "duration_minutes": 10,
+      "classification": "planned",
+      "affected_cells": [
+        "C1"
+      ],
+      "maintenance_ticket": "T1"
+    },
+    "window": {
+      "start_interval": 0,
+      "end_interval_exclusive": 4,
+      "start_ts": "2026-12-07T00:00:00Z",
+      "end_ts": "2026-12-07T00:20:00Z",
+      "padding_intervals": 1
+    },
+    "sectors": [
+      {
+        "cell": {
+          "cell_id": "C1",
+          "site_id": "S1",
+          "cluster": "CL-01",
+          "vendor": "ALPHA",
+          "band_mhz": 700,
+          "status": "active",
+          "decommissioned_at": null
+        },
+        "affected_by_incident": true,
+        "timeline": [
+          {
+            "interval": 0,
+            "ts": "2026-12-07T00:00:00Z",
+            "state": "available",
+            "avail_sec": 300,
+            "traffic_bytes": 0,
+            "traffic_gb": 0.0,
+            "prb_pct": null,
+            "rrc_conn": 5
+          },
+          {
+            "interval": 1,
+            "ts": "2026-12-07T00:05:00Z",
+            "state": "down",
+            "avail_sec": 0,
+            "traffic_bytes": 50,
+            "traffic_gb": 5e-08,
+            "prb_pct": 0.0,
+            "rrc_conn": 5
+          },
+          {
+            "interval": 2,
+            "ts": "2026-12-07T00:10:00Z",
+            "state": "down",
+            "avail_sec": 0,
+            "traffic_bytes": 30,
+            "traffic_gb": 3e-08,
+            "prb_pct": 99.0,
+            "rrc_conn": 5
+          },
+          {
+            "interval": 3,
+            "ts": "2026-12-07T00:15:00Z",
+            "state": "missing",
+            "avail_sec": null,
+            "traffic_bytes": null,
+            "traffic_gb": null,
+            "prb_pct": null,
+            "rrc_conn": null
+          }
+        ],
+        "outages": [
+          {
+            "start_ts": "2026-12-07T00:05:00Z",
+            "end_ts": "2026-12-07T00:15:00Z",
+            "last_down_ts": "2026-12-07T00:10:00Z",
+            "duration_minutes": 10,
+            "qualifies_official_rule": true,
+            "overlaps_incident": true,
+            "recovery_observed": false,
+            "recovery_ts": null,
+            "first_available_ts": null,
+            "recovery_uncertain": true
+          }
+        ],
+        "traffic": {
+          "before": {
+            "expected_intervals": 1,
+            "observed_intervals": 1,
+            "missing_intervals": 0,
+            "decommissioned_intervals": 0,
+            "traffic_bytes": 0,
+            "traffic_gb": 0.0,
+            "mean_prb_pct": null,
+            "mean_rrc_conn": 5.0
+          },
+          "during": {
+            "expected_intervals": 2,
+            "observed_intervals": 2,
+            "missing_intervals": 0,
+            "decommissioned_intervals": 0,
+            "traffic_bytes": 80,
+            "traffic_gb": 8e-08,
+            "mean_prb_pct": 49.5,
+            "mean_rrc_conn": 5.0
+          },
+          "after": {
+            "expected_intervals": 1,
+            "observed_intervals": 0,
+            "missing_intervals": 1,
+            "decommissioned_intervals": 0,
+            "traffic_bytes": null,
+            "traffic_gb": null,
+            "mean_prb_pct": null,
+            "mean_rrc_conn": null
+          }
+        }
+      },
+      {
+        "cell": {
+          "cell_id": "C2",
+          "site_id": "S1",
+          "cluster": "CL-01",
+          "vendor": "CHARLIE",
+          "band_mhz": 1800,
+          "status": "active",
+          "decommissioned_at": null
+        },
+        "affected_by_incident": false,
+        "timeline": [
+          {
+            "interval": 0,
+            "ts": "2026-12-07T00:00:00Z",
+            "state": "available",
+            "avail_sec": 300,
+            "traffic_bytes": 0,
+            "traffic_gb": 0.0,
+            "prb_pct": 50.0,
+            "rrc_conn": 5
+          },
+          {
+            "interval": 1,
+            "ts": "2026-12-07T00:05:00Z",
+            "state": "available",
+            "avail_sec": 300,
+            "traffic_bytes": 10,
+            "traffic_gb": 1e-08,
+            "prb_pct": 0.0,
+            "rrc_conn": 5
+          },
+          {
+            "interval": 2,
+            "ts": "2026-12-07T00:10:00Z",
+            "state": "missing",
+            "avail_sec": null,
+            "traffic_bytes": null,
+            "traffic_gb": null,
+            "prb_pct": null,
+            "rrc_conn": null
+          },
+          {
+            "interval": 3,
+            "ts": "2026-12-07T00:15:00Z",
+            "state": "available",
+            "avail_sec": 300,
+            "traffic_bytes": 10,
+            "traffic_gb": 1e-08,
+            "prb_pct": null,
+            "rrc_conn": 5
+          }
+        ],
+        "outages": [],
+        "traffic": {
+          "before": {
+            "expected_intervals": 1,
+            "observed_intervals": 1,
+            "missing_intervals": 0,
+            "decommissioned_intervals": 0,
+            "traffic_bytes": 0,
+            "traffic_gb": 0.0,
+            "mean_prb_pct": 50.0,
+            "mean_rrc_conn": 5.0
+          },
+          "during": {
+            "expected_intervals": 2,
+            "observed_intervals": 1,
+            "missing_intervals": 1,
+            "decommissioned_intervals": 0,
+            "traffic_bytes": 10,
+            "traffic_gb": 1e-08,
+            "mean_prb_pct": 0.0,
+            "mean_rrc_conn": 5.0
+          },
+          "after": {
+            "expected_intervals": 1,
+            "observed_intervals": 1,
+            "missing_intervals": 0,
+            "decommissioned_intervals": 0,
+            "traffic_bytes": 10,
+            "traffic_gb": 1e-08,
+            "mean_prb_pct": null,
+            "mean_rrc_conn": 5.0
+          }
+        }
+      }
+    ],
+    "maintenance_windows": [
+      {
+        "ticket": "T1",
+        "site_id": "S1",
+        "activity": "Test",
+        "start_ist": "2026-12-07 05:30",
+        "end_ist": "2026-12-07 06:30",
+        "start_utc": "2026-12-07T00:00:00Z",
+        "end_utc": "2026-12-07T01:00:00Z",
+        "overlap_minutes": 10.0,
+        "fully_contains_incident": true,
+        "is_classification_ticket": true
+      }
+    ],
+    "observed_pattern": {
+      "sector_coverage": "sector_specific",
+      "affected_sector_count": 1,
+      "site_sector_count": 2,
+      "simultaneous_failure": null,
+      "simultaneous_recovery": null
+    },
+    "uncertainty": {
+      "missing_readings": 2,
+      "recovery_uncertain_runs": 1,
+      "traffic_attribution": "Deltas across gaps are attributed to the next observed reading; phase totals may span an earlier missing slot."
+    },
+    "inference": {
+      "basis": "Sector coverage and observed timing only; simultaneous means the same five-minute slot.",
+      "physical_root_cause": null,
+      "physical_root_cause_available": false
+    }
+  },
+  "lineage": {
+    "dataset": "revised",
+    "cell": {
+      "cell_id": "C2",
+      "site_id": "S1",
+      "cluster": "CL-01",
+      "vendor": "CHARLIE",
+      "band_mhz": 1800,
+      "status": "active",
+      "decommissioned_at": null
+    },
+    "interval": 2,
+    "ts": "2026-12-07T00:10:00Z",
+    "reading": {
+      "interval": 2,
+      "ts": "2026-12-07T00:10:00Z",
+      "ingest_seq": 99,
+      "dl_bytes_total": 1020,
+      "prb_raw": 0.5,
+      "avail_sec": 300,
+      "rrc_conn": 5,
+      "drop_calls": 0,
+      "call_attempts": 10,
+      "traffic_bytes": 10,
+      "counter_reset": 0,
+      "contiguous": 1
+    },
+    "previous_reading": {
+      "interval": 1,
+      "ts": "2026-12-07T00:05:00Z",
+      "ingest_seq": 6,
+      "dl_bytes_total": 1010,
+      "prb_raw": 0.0,
+      "avail_sec": 300,
+      "rrc_conn": 5,
+      "drop_calls": 0,
+      "call_attempts": 10,
+      "traffic_bytes": 10,
+      "counter_reset": 0,
+      "contiguous": 1
+    },
+    "calculated_traffic_bytes": 10,
+    "calculated_traffic_gb": 1e-08,
+    "counter_reset": false,
+    "consecutive_reading": true,
+    "first_reading": false,
+    "traffic_matches_stored": true,
+    "vendor_multiplier": 100.0,
+    "normalized_prb_pct": 50.0,
+    "state": "available",
+    "explanation": "1020 - 1010 = 10 bytes.",
+    "discarded_duplicates_available": false,
+    "discarded_duplicate_records": null,
+    "comparison": {
+      "status": "available",
+      "change_type": "inserted_by_late_feed",
+      "baseline": null,
+      "revised": {
+        "interval": 2,
+        "ts": "2026-12-07T00:10:00Z",
+        "ingest_seq": 99,
+        "dl_bytes_total": 1020,
+        "prb_raw": 0.5,
+        "avail_sec": 300,
+        "rrc_conn": 5,
+        "drop_calls": 0,
+        "call_attempts": 10,
+        "traffic_bytes": 10,
+        "counter_reset": 0,
+        "contiguous": 1
+      },
+      "baseline_predecessor": {
+        "interval": 1,
+        "ts": "2026-12-07T00:05:00Z",
+        "ingest_seq": 6,
+        "dl_bytes_total": 1010,
+        "prb_raw": 0.0,
+        "avail_sec": 300,
+        "rrc_conn": 5,
+        "drop_calls": 0,
+        "call_attempts": 10,
+        "traffic_bytes": 10,
+        "counter_reset": 0,
+        "contiguous": 1
+      },
+      "revised_predecessor": {
+        "interval": 1,
+        "ts": "2026-12-07T00:05:00Z",
+        "ingest_seq": 6,
+        "dl_bytes_total": 1010,
+        "prb_raw": 0.0,
+        "avail_sec": 300,
+        "rrc_conn": 5,
+        "drop_calls": 0,
+        "call_attempts": 10,
+        "traffic_bytes": 10,
+        "counter_reset": 0,
+        "contiguous": 1
+      },
+      "predecessor_counter_or_position_changed": false,
+      "note": "Only retained winners are compared. Older discarded duplicates and collector arrival timestamps are not available."
+    }
+  },
+  "simulation": {
+    "dataset": "baseline",
+    "unofficial": true,
+    "min_intervals": 3,
+    "minimum_duration_minutes": 15,
+    "official_min_intervals": 2,
+    "planned_incidents": 0,
+    "unplanned_incidents": 0,
+    "total_incidents": 0,
+    "total_incident_duration_minutes": 0,
+    "duration_semantics": "Sum of merged site-incident minutes; overlapping incidents at different sites count separately.",
+    "affected_sites": [],
+    "affected_cells": [],
+    "difference_from_official": {
+      "planned_incidents": -1,
+      "unplanned_incidents": 0,
+      "total_incidents": -1
+    },
+    "incidents": [],
+    "elapsed_seconds": 0.0005988000193610787
+  }
+}
