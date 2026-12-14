@@ -153,7 +153,9 @@ function buildHandover(
       text:
         "Incremental run · " +
         fmt(execution.elapsed_seconds) +
-        " s including publication and cleanup. The workload differs from the full-feed benchmarks.",
+        " s. " +
+        execution.scope +
+        ". The workload differs from the full-feed benchmarks.",
     });
   } else
     change.push({

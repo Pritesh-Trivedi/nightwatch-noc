@@ -8,6 +8,7 @@ import {
   Database,
   GitCompareArrows,
   FileText,
+  SlidersHorizontal,
   Search,
   CalendarDays,
   Play,
@@ -44,6 +45,7 @@ import { Overview, Explorer, Drawer } from "./Network";
 import { Incidents, Sleepers, Tracks } from "./Investigate";
 import { Diagnostics } from "./Diagnostics";
 
+import { Simulator } from "./Simulator";
 import { Handover } from "./Handover";
 import { ChangeImpact } from "./ChangeImpact";
 function useSession() {
@@ -287,7 +289,7 @@ function Shell({
     requestAnimationFrame(() => window.scrollTo(0, previous.scroll));
   }
   function navigate(p: Page, q: string) {
-    if (p === "Shift Handover") play(false);
+    if (p === "Shift Handover" || p === "Rule Simulator") play(false);
     enter((n) => n + 1);
     setPage(p);
     setQuery(q);
@@ -330,6 +332,7 @@ function Shell({
     Database,
     GitCompareArrows,
     FileText,
+    SlidersHorizontal,
   ];
   return (
     <Context.Provider
@@ -576,7 +579,9 @@ function Shell({
               </button>
             </div>
           )}
-          {page === "Shift Handover" ? (
+          {page === "Rule Simulator" ? (
+            <Simulator report={report} loading={loading} />
+          ) : page === "Shift Handover" ? (
             <Handover
               baseline={baseline}
               report={report}

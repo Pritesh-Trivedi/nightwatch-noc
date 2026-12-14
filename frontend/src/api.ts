@@ -121,16 +121,17 @@ export type ComparisonReport = {
 };
 export const comparison = (signal: AbortSignal) =>
   get<ComparisonReport>("change-request", signal);
-async function get<T>(
+export async function get<T>(
   path: string,
   signal: AbortSignal,
   version?: Version,
+  timeout = 10000,
 ): Promise<T> {
   if (version === "revised")
     path += (path.includes("?") ? "&" : "?") + "dataset=" + version;
   const response = await fetch("/api/" + path, {
     cache: "no-store",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]),
   });
   if (!response.ok) throw Error(path + " · HTTP " + response.status);
   return response.json();

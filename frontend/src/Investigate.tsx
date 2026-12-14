@@ -81,6 +81,7 @@ export function Tracks() {
     </div>
   );
 }
+import { Forensics } from "./Forensics";
 export function Incidents({ initial }: { initial: string }) {
   const { incidents, summary, time, zone, seek, inspect, follow, restored } =
     useConsole();
@@ -196,6 +197,7 @@ export function Incidents({ initial }: { initial: string }) {
           >
             Replay incident start
           </button>
+          <Forensics id={event.incident_id} />
         </section>
       )}
       <div className="filters">

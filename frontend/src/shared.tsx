@@ -1,5 +1,12 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { Dataset, NodeCell, Run } from "./api";
+import type { ComparisonReport, Dataset, NodeCell, Run } from "./api";
+// Legacy publications include the original threshold only in the official wording.
+export function originalThreshold(report?: ComparisonReport | null) {
+  const n = report?.incremental.official_request
+    .join(" ")
+    .match(/down intervals in a row,\s*not\s+(\d+)/i)?.[1];
+  return n ? Number(n) : undefined;
+}
 export const pages = [
   "Overview",
   "Network Explorer",
@@ -8,6 +15,7 @@ export const pages = [
   "Data & Diagnostics",
   "Change Impact",
   "Shift Handover",
+  "Rule Simulator",
 ] as const;
 export type Page = (typeof pages)[number];
 export type IncidentFilters = {

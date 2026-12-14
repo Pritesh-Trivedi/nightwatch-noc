@@ -390,6 +390,7 @@ export function Explorer({
     </>
   );
 }
+import { LineageInspector } from "./Lineage";
 export function Drawer({ id, close }: { id: string; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -430,6 +431,7 @@ export function Drawer({ id, close }: { id: string; close: () => void }) {
               ["Users", r.rrc_conn ?? "—"],
             ]}
           />
+          <LineageInspector id={id} />
           <h3>Traffic · GB</h3>
           <Chart data={history} runs={events} />
           <h3>PRB utilization · %</h3>

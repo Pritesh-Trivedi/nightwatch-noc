@@ -1,5 +1,5 @@
 import { RevisedAnswers, type ReportProps } from "./Diagnostics";
-import { fmt } from "./shared";
+import { originalThreshold, fmt } from "./shared";
 
 function ComparisonRow({
   label,
@@ -64,9 +64,7 @@ export function ChangeImpact({ report, retry }: ReportProps) {
   const { baseline: b, revised: r, incremental: e, execution } = report;
   // Only the revised threshold is structured. Leave the original blank if
   // the API no longer includes the explicit comparison in the official rule.
-  const previous = e.official_request
-    .join(" ")
-    .match(/down intervals in a row,\s*not\s+(\d+)/i)?.[1];
+  const previous = originalThreshold(report);
   const verified = Object.values(e.baseline_artifacts_verified);
   const processing: [string, number][] = [
     ["Late rows received", e.late_rows],
@@ -126,7 +124,7 @@ export function ChangeImpact({ report, retry }: ReportProps) {
               />
               <ComparisonRow
                 label="Incident threshold (consecutive down intervals)"
-                before={previous ? Number(previous) : undefined}
+                before={previous}
                 after={e.min_down_intervals}
               />
             </tbody>
@@ -149,11 +147,7 @@ export function ChangeImpact({ report, retry }: ReportProps) {
             </div>
           ))}
           <div className="answer">
-            Time to publication
-            <code>{fmt(e.elapsed_seconds_to_publication, 3)} s</code>
-          </div>
-          <div className="answer">
-            Complete incremental run
+            Incremental processing time
             <code className="amber">{fmt(execution.elapsed_seconds)} s</code>
           </div>
           <small>
