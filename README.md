@@ -1,9 +1,18 @@
-Official assessment receipt: PENDING — replace this placeholder only with the receipt issued by the assessment portal.
+DGP1.eyJ2IjoxLCJyIjoiMjMxMTE1IiwibiI6IlByaXRlc2ggS2FtbGVzaCBUcml2ZWRpIiwicyI6MTc5NzIyNzA0ODI2NSwiYSI6eyJhMSI6IjI3MzA1OCIsImEyIjoiNjE3NTEuMjciLCJhMyI6IjE3IiwiYTQiOiI0Mi4wNSIsImE1IjoiTUgyNjU3LTMsTUgzMDMyLTEsTUg0NTAwLTEsTUg2NjI4LTIsTUg2NjI4LTMiLCJhNiI6IjYxNzYwLjEzIiwiYTciOiIxMyJ9LCJ0Ijp7ImExIjpbOTI1ODg0NCw5NjEzNzkwXSwiYTIiOls5MjYyNzkwLDkyNjI3OTBdLCJhMyI6WzkyNjg1NzcsOTI2ODU3N10sImE0IjpbOTI3NDI5OCw5Mjc0Mjk4XSwiYTUiOls5Mjc4NDI2LDkyNzg0MjZdLCJhNiI6WzkyODIwMjQsOTI4MjAyNF0sImE3IjpbOTI4NjgwMyw5Mjg2ODAzXX0sImNyIjo0MjYwMDYzLCJnIjo5NjMwMTc3fQ.15l3i15
 
 # NightWatch
 
 A telecom network operations console for investigating a finite 48-hour feed: traffic, planned/unplanned incidents, missing/decommissioned cells and sustained available-but-idle anomalies. Python/FastAPI/SQLite provides verified data; React/Vite/TypeScript provides the operations interface.
 
+## Live Deployment
+
+**Live application:** https://nightwatch-noc.onrender.com
+
+**API documentation:** https://nightwatch-noc.onrender.com/docs
+
+The hosted application uses deterministic synthetic demonstration data to protect personalized assessment records. Official assessment answers are generated locally using the supplied datasets.
+
+Hosted on Render using a multi-stage Docker build, with React and FastAPI served through a single web service. The free hosting instance may experience cold starts after inactivity.
 ## Reproduce on Windows
 
 Use Python 3.10 and Node.js 20.20.2 or a compatible newer Node release. From the cloned project root:
