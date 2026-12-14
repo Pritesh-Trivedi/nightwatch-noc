@@ -4,6 +4,7 @@ import logging
 import os
 import sqlite3
 from pathlib import Path
+from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from backend.config import DATABASE, INTERVALS, timestamp
@@ -11,15 +12,18 @@ from backend.database import document, read_database
 from backend import schemas
 
 
-def create_app(database=None):
+def create_app(database=None, revised_database=None):
     app = FastAPI(title="NightWatch Network Operations API", version="1.0.0")
     app.state.database = Path(database or os.environ.get("NIGHTWATCH_DB", DATABASE))
+    app.state.revised_database = Path(revised_database or os.environ.get(
+        "NIGHTWATCH_REVISED_DB", app.state.database.parent / "change-request" / "nightwatch.db"))
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["GET"], allow_headers=["*"])
 
-    def connection():
+    def connection(dataset: Literal["baseline", "revised"] = Query(default="baseline")):
         try:
-            with read_database(app.state.database) as db:
+            selected = app.state.database if dataset == "baseline" else app.state.revised_database
+            with read_database(selected) as db:
                 if document(db, "ready") is not True:
                     raise sqlite3.DatabaseError("Processing not complete")
                 tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -85,13 +89,24 @@ def create_app(database=None):
     @app.get("/api/diagnostics", response_model=schemas.Diagnostics)
     def diagnostics(db=Depends(connection)):
         result = document(db, "diagnostics")
-        benchmarks = app.state.database.parent / "benchmarks.json"
+        # Never present baseline benchmark measurements as revised-rule measurements.
+        benchmarks = Path(db.execute("PRAGMA database_list").fetchone()[2]).parent / "benchmarks.json"
         if benchmarks.exists():
             try:
                 result["benchmarks"] = json.loads(benchmarks.read_text(encoding="utf-8"))["benchmarks"]
             except (ValueError, KeyError, OSError) as error:
                 raise HTTPException(status_code=503, detail="Benchmark results could not be read") from error
         return result
+
+    @app.get("/api/change-request")
+    def change_request():
+        directory = app.state.revised_database.parent
+        try:
+            result = json.loads((directory / "comparison.json").read_text(encoding="utf-8"))
+            result["execution"] = json.loads((directory / "execution.json").read_text(encoding="utf-8"))
+            return result
+        except (OSError, ValueError) as error:
+            raise HTTPException(status_code=503, detail="Verified change-request results unavailable") from error
 
     return app
 

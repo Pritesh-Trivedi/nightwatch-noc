@@ -1,5 +1,7 @@
 # NightWatch backend
 
+The official change request is implemented and verified: **A6 = 61760.13 GB; A7 = 13**. See [OFFICIAL_CHANGE_REQUEST.md](OFFICIAL_CHANGE_REQUEST.md) for incremental execution, measurements, verification and versioned API access. Existing requests remain baseline; append `?dataset=revised` for revised data or use `/api/change-request` for comparison. Original A1-A5 are preserved.
+
 This backend processes the assessment CSV feed and serves the fixed frontend API. Run commands from the project root (`E:\digiplus` on this machine). The original datasets are read only and remain excluded from Git. No application data is sent to an external service.
 
 ## Install and run
@@ -36,7 +38,7 @@ Set `NIGHTWATCH_DB` to an alternate database path before starting Uvicorn if nee
 | A3 — unplanned merged site incidents | **17** |
 | A4 — normalized mean PRB percent | **42.05** |
 | A5 — distinct sleeping cells | **MH2657-3,MH3032-1,MH4500-1,MH6628-2,MH6628-3** |
-| A6/A7 | Not yet supplied; pending the change request |
+| A6/A7 | 61760.13 GB / 13 after the official late feed and three-slot incident rule |
 
 There are 278,674 raw readings, 5,616 removed duplicates, 480 cells, 160 sites, 87 counter resets, 8 planned site incidents and 25 total site incidents. Exact aggregated traffic is **61,751,266,897,429 bytes**. Mean PRB before display rounding is approximately **42.05055775382%**. The feed is `[2026-12-07T00:00:00Z, 2026-12-09T00:00:00Z)`.
 
@@ -113,7 +115,7 @@ python -m backend.verify_source
 python -m backend.check_api --base http://127.0.0.1:8000
 ```
 
-The latest automated run passed **67 tests, 0 failures**. Tests cover full duplicate replacement, out-of-order arrivals, zero/normal/reset/missing-interval traffic, PRB blanks/zero/vendor formats, invalid rows, worker failure under backpressure, cell and site incident boundaries, transitive overlap, adjacent incidents, full/partial maintenance containment, IST conversion, decommissioning, sleeping exclusions, multiple sleeping runs, threshold configuration, identical results with one/four workers, concurrent API requests and SQLite thread handoff. Small synthetic feeds also exercise root/data discovery, preservation of an existing publication on failure and retry after a transient Windows reader lock during atomic publication.
+The latest automated run passed **82 tests, 0 failures** (67 original plus 15 change-request/API tests). Tests cover full duplicate replacement, out-of-order arrivals, zero/normal/reset/missing-interval traffic, PRB blanks/zero/vendor formats, invalid rows, worker failure under backpressure, cell and site incident boundaries, transitive overlap, adjacent incidents, full/partial maintenance containment, IST conversion, decommissioning, sleeping exclusions, multiple sleeping runs, threshold configuration, identical results with one/four workers, concurrent API requests and SQLite thread handoff. Small synthetic feeds also exercise root/data discovery, preservation of an existing publication on failure and retry after a transient Windows reader lock during atomic publication.
 
 Independent real-data SQL uses `LAG` to recalculate every counter delta, a separate PRB expression to recompute the weighted mean, row-number grouping to identify consecutive down runs, and SQLite datetime conversion to verify maintenance classification. A separate disk-backed source audit streams original arrivals into a fresh table and uses SQL `GROUP BY/MAX` to independently check deduplication and every retained field of every winning source reading. All 576 snapshot status totals match timeline counts, every interval contains 480 states, normalized PRB is in range, traffic is nonnegative and timeline traffic sums to the network total. Live checks cover all nine routes, six snapshot intervals, all sleeping/decommissioned cell histories and expected HTTP errors. Reports are saved in `output/verification.json`, `output/source_verification.json` and `output/api_verification.json`.
 
@@ -148,6 +150,6 @@ These are the latest complete measurements saved in `output/benchmarks.json`. Fo
 
 The 48-hour grid is intentionally fixed by the assessment. PRB multipliers reflect the supplied dataset's verified vendor formats. Invalid KPI rows stop the run; there is no quarantine or fabricated replacement data. Decommissioned state takes precedence from the metadata timestamp. Conflicting duplicate records with identical maximum ingest sequence are resolved by first arrival; the feed's arrival sequence is expected to identify a reading uniquely. Core rules do not infer availability during missing intervals. Sleeping detection is a documented heuristic, not telecom ground truth, and deliberately omits ambiguous slots. Only one pipeline publisher should target a given final DB at once; workers write independently and publication is atomic. During a rebuild the API continues serving a previously completed database; before the first successful run it returns 503.
 
-No receipt was supplied, so none was generated. Root README, frontend files and Git configuration are outside backend ownership and were not edited. No Git commits were made by this backend implementation. A6 and A7 are the only pending assessment answers, awaiting the actual change request.
+No receipt was supplied, so none was generated. Root README, frontend files and Git configuration are outside backend ownership and were not edited. No Git commits were made by this backend implementation. The official change request is complete: A6=61760.13 GB and A7=13. An official portal receipt remains unavailable; see OFFICIAL_CHANGE_REQUEST.md.
 
 For an interview: “I stream each arrival to the worker responsible for that cell. Each worker uses SQLite to keep only the latest version of each reading, then calculates traffic and sustained faults in event-time order. The parent combines overlapping site incidents, checks maintenance, builds all interval states and publishes one complete results database. FastAPI reads that database, while tests and independent SQL validate the answers.”

@@ -1,5 +1,7 @@
 # NightWatch submission draft
 
+**Current change-request update:** A6 = **61760.13 GB**, A7 = **13**; **82 tests pass**. See [OFFICIAL_CHANGE_REQUEST.md](OFFICIAL_CHANGE_REQUEST.md) for the exact request, incremental method and evidence. The baseline sections below preserve the pre-change checkpoint; their references to a pending change request are historical. The official receipt is still unavailable. All nine API contracts remain baseline by default and accept additive `?dataset=revised` selection.
+
 This is a draft for the project owner to consolidate into the final root README. The original assessment handout and receipt are not present in the repository. No receipt is invented here. The change request remains pending.
 
 ## Project overview

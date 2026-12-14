@@ -2,6 +2,7 @@
 /cells.csv
 /kpi_5min.csv
 /maintenance.csv
+/kpi_late.csv
 /data/**
 !/data/.gitkeep
 !/data/README.md

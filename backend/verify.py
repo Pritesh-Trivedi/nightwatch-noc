@@ -10,6 +10,7 @@ from backend.database import read_database, document
 def verify(database=DATABASE):
     with read_database(database) as db:
         summary = document(db, "summary")
+        min_down_intervals = document(db, "rules")["min_down_intervals"]
         traffic = db.execute("""
             WITH ordered AS (
                 SELECT *, LAG(dl_bytes_total) OVER (PARTITION BY cell_id ORDER BY interval) previous
@@ -55,8 +56,8 @@ def verify(database=DATABASE):
                 WHERE r.avail_sec=0 AND (c.decommissioned_at IS NULL OR r.ts<c.decommissioned_at)
             )
             SELECT cell_id,site_id,MIN(interval) start,MAX(interval)+1 end
-            FROM down GROUP BY cell_id,site_id,grp HAVING COUNT(*)>=2 ORDER BY site_id,start,end
-        """)]
+            FROM down GROUP BY cell_id,site_id,grp HAVING COUNT(*)>=? ORDER BY site_id,start,end
+        """, (min_down_intervals,))]
         merged = []
         for row in independent_runs:
             if merged and row["site_id"] == merged[-1]["site_id"] and row["start"] < merged[-1]["end"]:

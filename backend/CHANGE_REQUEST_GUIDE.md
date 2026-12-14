@@ -1,5 +1,7 @@
 # Change request guide
 
+**Official request now implemented:** A6 = **61760.13 GB**, A7 = **13**. Run `python -m backend.apply_change_request --late-file data/kpi_late.csv`, then `python -m backend.verify_change_request`. The verified command updates a baseline copy, recalculates 31 traffic histories and applies the three-slot incident rule to all 480 cells. See [OFFICIAL_CHANGE_REQUEST.md](OFFICIAL_CHANGE_REQUEST.md) for authoritative current instructions. The following planning notes are retained as the pre-request checkpoint; their pending-rule and publication instructions are superseded. Do not replace the live baseline DB: both versions are now exposed through optional `dataset` selection.
+
 The actual request has not been supplied. A6 and A7 remain pending. Do not alter the baseline rules speculatively.
 
 ## Protected baseline

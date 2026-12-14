@@ -1,5 +1,7 @@
 # NightWatch technical interview guide
 
+**Official change-request example:** the saved clean DB accepted 100 late rows without rereading the original feed: 75 inserts and 25 replacements. Recomputing full histories for 31 changed cells correctly updated successor deltas. A global three-slot incident pass scanned all 480 cells. A6 is **61760.13 GB**, A7 is **13**, with **82 tests passing** and an independently matching full reference calculation. Baseline remains the API default; `?dataset=revised` selects updated results. See [OFFICIAL_CHANGE_REQUEST.md](OFFICIAL_CHANGE_REQUEST.md). References below to the upcoming request describe the original implementation checkpoint.
+
 ## 1. Explain the backend from input to API
 
 “The parent streams CSV arrivals and sends each cell to its assigned worker. Each worker validates readings and keeps the highest-sequence version in its own SQLite database. At EOF it reads clean records chronologically, calculates traffic, and detects down and sleeping runs. The parent merges site incidents, checks maintenance and builds a complete cell-by-interval state grid. It publishes one finished SQLite database. FastAPI reads that database for the frontend.”
